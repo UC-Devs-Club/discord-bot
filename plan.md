@@ -244,7 +244,8 @@ The website:
 ## 7. Deployment
 - The bot runs as one long-lived container. Only one copy may run per guild, otherwise updates get sent twice.
 - It needs to reach the website backend over the network. It doesn't need any open ports itself, unless a health check is added.
-- Docker Compose: either add it to the website's compose file as a service that points at an image, or keep it in the bot repo's own compose file. Either works because the only thing connecting them is the contract.
+- **Decided:** it runs on the club's server as the `discord-bot` service in the website's `docker-compose.yml`, built from this repo's GitHub `main` branch. It sits behind the `discord` compose profile (`COMPOSE_PROFILES=discord` in the website's root `.env`), so local site work doesn't need a token.
+- It reaches the backend over the compose network at `http://backend:9000/api/events/sync`, so the sync endpoint doesn't have to be public. `EVENTS_SYNC_SECRET` in the website's root `.env` feeds both the backend and the bot's `SITE_SYNC_SECRET`.
 
 ---
 
@@ -269,6 +270,5 @@ The website:
 6. **Deploy**: Docker image, environment variables, invite the bot, run the end-to-end test.
 
 ## 10. Open questions
-- Where will the bot be hosted, and can it reach the backend over a private network or only over the public internet?
 - Should past events stay visible on the site (an archive), or disappear once completed? This affects whether the website deletes events or keeps them when they're missing from the list.
 - Should events in Discord-only places (voice or stage channels) show on the public site at all?
